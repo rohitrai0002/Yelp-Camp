@@ -9,7 +9,7 @@ const ImageSchema = new Schema({
     filename : String
 })
 ImageSchema.virtual('thumbnail').get(function(){
-    return this.url.replace('/upload', '/upload/w_200')
+    return this.url.replace('/upl oad', '/upload/w_200')
 })
 const Campground  = new Schema({
     title : String,
@@ -17,6 +17,17 @@ const Campground  = new Schema({
     price : Number,
     description : String,
     location : String,
+    geometry: {
+        type: {
+            type: String,
+            enum: ['Point'],
+            required: true
+        },
+        coordinates: {
+            type: [Number],
+            required: true
+        }
+    },
     author : {
         type : Schema.Types.ObjectId,
         ref : 'User'
