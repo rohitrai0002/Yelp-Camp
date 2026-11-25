@@ -6,7 +6,7 @@ const { places, descriptors } = require("./seedHelpers.js");
 const Campground = require("../models/campground.js");
 
 mongoose
-  .connect("mongodb://localhost:27017/yelp-camp-test")
+  .connect("mongodb://localhost:27017/yelp-camp")
   .then(() => console.log("DB Connected"))
   .catch((err) => console.log("error", err));
 
@@ -25,6 +25,13 @@ const seedDb = async () => {
     const camp = new Campground({
       author: "6ade63bedeea4bb643b4ce18",
       location: `${cities[random1000].city}, ${cities[random1000].state}`,
+      geometry: {
+                type: "Point",
+                coordinates: [
+                    cities[random1000].longitude,
+                    cities[random1000].latitude,
+                ]
+            },
       title: `${sample(descriptors)} ${sample(places)}`,
       images: [
         {

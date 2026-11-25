@@ -1,6 +1,7 @@
 
 <% layout('layouts/boilerplate.ejs') %>
 <link rel="stylesheet" href="/stylesheets/stars.css">
+<link rel="stylesheet" href="/stylesheets/app.css">
 
 <div class="row">
   <div class="col-6">
@@ -63,6 +64,7 @@
   </div>
 
   <div class="col-6">
+    <div id="cluster-map"></div>
     <% if (currentUser) { %>
       <h2>Leave a Review</h2>
 
@@ -184,9 +186,10 @@
     <% } %>
 
   </div>
-  <%-"<script>"%>
-    const maptilerApiKey = '<%- process.env.MAPTILER_API_KEY %>';
-    const campground = <%- JSON.stringify(campground) %>;
-  <%-"</script>"%>
-  <script src="/javascripts/showPageMap.js"></script>
 </div>
+
+<%-"<script>"%>
+  const maptilerApiKey = '<%- process.env.MAPTILER_API_KEY %>';
+  const campground = <%- JSON.stringify(campground) %>;
+<%-"</script>"%>
+<script src="/javascripts/showPageMap.js"></script>
