@@ -15,12 +15,18 @@ const flash = require('connect-flash')
 const passport = require('passport')
 const LocalStrategy = require('passport-local')
 const User = require('./models/user.js')
+const helmet = require('helmet')
+const { MongoStore } = require('connect-mongo')
 
 const userRoutes = require('./routes/users.js')
 const campgroundsRoutes = require('./routes/campgrounds.js')
 const reviewsRoutes = require('./routes/reviews.js')
+const dbUrl = process.env.DB_URL
 
-mongoose.connect('mongodb://localhost:27017/yelp-camp')
+//process.env.DB_URL
+// const mongoSanitize = require('express-mongo-sanitize')
+//mongodb://localhost:27017/yelp-camp
+mongoose.connect(dbUrl)
     .then(() => console.log("DB Connected"))
     .catch(err => console.log(err));
 
@@ -42,13 +48,74 @@ app.set('views',path.join(__dirname, 'views'))
 app.use(express.urlencoded({extended:true}))
 app.use(methodOverride('_method'))
 app.use(express.static(path.join(__dirname, 'public')))
+// app.use(mongoSanitize({
+//     replacewith: '_'
+// }))
+app.use(helmet())
+
+const scriptSrcUrls = [
+    "https://stackpath.bootstrapcdn.com/",
+    "https://kit.fontawesome.com/",
+    "https://cdnjs.cloudflare.com/",
+    "https://cdn.jsdelivr.net",
+    "https://cdn.maptiler.com/"
+]
+const styleSrcUrls = [
+    "https://kit-free.fontawesome.com/",
+    "https://stackpath.bootstrapcdn.com/",
+    "https://fonts.googleapis.com/",
+    "https://use.fontawesome.com/",
+    "https://cdn.jsdelivr.net",
+    "https://cdn.maptiler.com/"
+]
+
+const connectSrcUrls = ["https://api.maptiler.com/"]
+
+const fontSrcUrls = [];
+app.use(
+    helmet.contentSecurityPolicy({
+        directives: {
+            defaultSrc: [],
+            connectSrc: ["'self'", ...connectSrcUrls],
+            scriptSrc: ["'unsafe-inline'", "'self'", ...scriptSrcUrls],
+            styleSrc: ["'self'", "'unsafe-inline'", ...styleSrcUrls],
+            workerSrc: ["'self'", "blob:"],
+            childSrc: ["blob:"],
+            objectSrc: [],
+            imgSrc: [
+                "'self'",
+                "blob:",
+                "data:",
+                "https://res.cloudinary.com/dsrfwly2x/",
+                "https://images.unsplash.com",
+                "https://api.maptiler.com/"
+            ],
+            fontSrc: ["'self'", ...fontSrcUrls],
+        },
+    })
+)
+
+const store = new MongoStore({
+    mongoUrl : dbUrl,
+    touchAfter : 24*60*60,
+    crypto: {
+        secret: 'thisshouldbeabettersecret!'
+    }    
+})
+
+store.on("error", function(e){
+    console.log("session store error", e)
+})
 
 const sessionConfig = {
+    store,
+    name: 'session',
     secret : 'thisisasecret',
     resave : false,
     saveUninitialized : true,
     cookie : {
         httpOnly : true,
+        // secure : true,
         expires: Date.now() + 1000*60*60*24*7,
         maxAge: 1000*60*60*24*7
     }
@@ -90,6 +157,4 @@ app.use((err, req, res, next) => {
     res.status(statusCode).render('error', { err })
 })
 
-app.listen(4000, ()=>{
-    console.log('serving on port 4000')
-})
+module.exports = app

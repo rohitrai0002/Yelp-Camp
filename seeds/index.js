@@ -1,4 +1,9 @@
 //self contained file to connect to mongoose and usethe model built by mongoose
+if(process.env.NODE_ENV !== "production"){
+    require('dotenv').config()
+}
+
+const dbUrl = process.env.DB_URL
 
 const mongoose = require("mongoose");
 const cities = require("./cities.js");
@@ -6,7 +11,7 @@ const { places, descriptors } = require("./seedHelpers.js");
 const Campground = require("../models/campground.js");
 
 mongoose
-  .connect("mongodb://localhost:27017/yelp-camp")
+  .connect(dbUrl)
   .then(() => console.log("DB Connected"))
   .catch((err) => console.log("error", err));
 
