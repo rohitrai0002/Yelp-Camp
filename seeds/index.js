@@ -28,7 +28,7 @@ const seedDb = async () => {
     const random1000 = Math.floor(Math.random() * 1000);
     const price = Math.floor(Math.random() * 20) + 10;
     const camp = new Campground({
-      author: "6ade63bedeea4bb643b4ce18",
+      author: "6b0dd10981a7bc78aa2faeea",
       location: `${cities[random1000].city}, ${cities[random1000].state}`,
       geometry: {
                 type: "Point",
